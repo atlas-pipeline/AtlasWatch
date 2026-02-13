@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AtlasWatch - Uptime Monitoring for Indie Hackers</title>
+    <meta name="description" content="Know your site is down before your customers do. Simple uptime monitoring with instant Telegram alerts.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        /* Navigation */
+        nav {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--bg-secondary);
+        }
+        
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-left: 2rem;
+            transition: color 0.2s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+        
+        /* Hero */
+        .hero {
+            padding: 6rem 0 4rem;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+        
+        .hero h1 span {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        .hero-cta {
+            display: inline-flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--bg-card);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+        }
+        
+        .btn-large {
+            padding: 1.25rem 2.5rem;
+            font-size: 1.1rem;
+        }
+        
+        /* Social Proof */
+        .social-proof {
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        /* Features */
+        .features {
+            padding: 4rem 0;
+        }
+        
+        .features h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .feature-card {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--bg-card);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-card p {
+            color: var(--text-secondary);
+        }
+        
+        /* How It Works */
+        .how-it-works {
+            padding: 4rem 0;
+            background: var(--bg-secondary);
+        }
+        
+        .how-it-works h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            counter-reset: step;
+        }
+        
+        .step {
+            text-align: center;
+            position: relative;
+        }
+        
+        .step::before {
+            counter-increment: step;
+            content: counter(step);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3rem;
+            height: 3rem;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        
+        .step h3 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .step p {
+            color: var(--text-secondary);
+        }
+        
+        /* Pricing */
+        .pricing {
+            padding: 4rem 0;
+        }
+        
+        .pricing h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .pricing-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+        }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .pricing-card {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--bg-card);
+            text-align: center;
+            position: relative;
+        }
+        
+        .pricing-card.popular {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+        
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .pricing-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .price {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 1rem 0;
+        }
+        
+        .price span {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        
+        .pricing-card ul {
+            list-style: none;
+            text-align: left;
+            margin: 2rem 0;
+        }
+        
+        .pricing-card li {
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+        }
+        
+        .pricing-card li::before {
+            content: "✓";
+            color: var(--success);
+            margin-right: 0.5rem;
+            font-weight: 700;
+        }
+        
+        .pricing-card .btn {
+            width: 100%;
+        }
+        
+        /* Waitlist Form */
+        .waitlist {
+            padding: 4rem 0;
+            background: var(--bg-secondary);
+        }
+        
+        .waitlist h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .waitlist p {
+            text-align: center;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        .waitlist-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--bg-card);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .form-group input::placeholder {
+            color: var(--text-secondary);
+        }
+        
+        .waitlist-form .btn {
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        /* Founding Member */
+        .founding-member {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            border: 2px solid var(--accent);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 3rem auto;
+            max-width: 600px;
+            text-align: center;
+        }
+        
+        .founding-member h3 {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        
+        .founding-member p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .spots-left {
+            display: inline-block;
+            background: var(--danger);
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        /* Footer */
+        footer {
+            padding: 2rem 0;
+            border-top: 1px solid var(--bg-secondary);
+            text-align: center;
+            color: var(--text-secondary);
+        }
+        
+        /* Mobile */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-cta {
+                flex-direction: column;
+            }
+            
+            .pricing-card.popular {
+                transform: none;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="logo">◉ AtlasWatch</div>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#waitlist">Early Access</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <h1>Know your site is down <span>before your customers do</span></h1>
+            <p>Simple uptime monitoring for indie hackers. Get instant Telegram alerts when your websites go down. No complex setup, no email spam.</p>
+            <div class="hero-cta">
+                <a href="#waitlist" class="btn btn-primary btn-large">Get Early Access</a>
+                <a href="#features" class="btn btn-secondary btn-large">See How It Works</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof -->
+    <section class="social-proof">
+        <div class="container">
+            <p>Launching soon • Built by an indie hacker, for indie hackers</p>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2>Everything you need, nothing you don't</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>15-Second Checks</h3>
+                    <p>Ultra-fast monitoring checks every 15 seconds. Know about downtime in seconds, not minutes.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Telegram Alerts</h3>
+                    <p>Get instant notifications on your phone. No email spam, no SMS fees. Just what matters.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Status Pages</h3>
+                    <p>Beautiful public status pages to keep your customers informed during incidents.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌍</div>
+                    <h3>Global Monitoring</h3>
+                    <p>Checks from multiple locations worldwide to catch regional outages.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔔</div>
+                    <h3>Smart Alerts</h3>
+                    <p>We confirm failures twice before alerting to avoid false positives. Recovery alerts too.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Private by Default</h3>
+                    <p>Your monitoring data stays private. No analytics, no tracking, no BS.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works">
+        <div class="container">
+            <h2>Get started in 60 seconds</h2>
+            <div class="steps">
+                <div class="step">
+                    <h3>Add Your Site</h3>
+                    <p>Enter your URL. We'll detect the rest automatically.</p>
+                </div>
+                <div class="step">
+                    <h3>Connect Telegram</h3>
+                    <p>One-click setup to get alerts on your phone.</p>
+                </div>
+                <div class="step">
+                    <h3>Sleep Better</h3>
+                    <p>We'll watch your site 24/7. You focus on building.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing" id="pricing">
+        <div class="container">
+            <h2>Simple, transparent pricing</h2>
+            <p class="pricing-subtitle">Start free, upgrade when you need more</p>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Free</h3>
+                    <div class="price">$0<span>/mo</span></div>
+                    <p>For side projects</p>
+                    <ul>
+                        <li>1 monitor</li>
+                        <li>60-second checks</li>
+                        <li>Telegram alerts</li>
+                        <li>7-day history</li>
+                        <li>Community support</li>
+                    </ul>
+                    <a href="#waitlist" class="btn btn-secondary">Get Started</a>
+                </div>
+                <div class="pricing-card popular">
+                    <span class="popular-badge">Most Popular</span>
+                    <h3>Pro</h3>
+                    <div class="price">$12<span>/mo</span></div>
+                    <p>For serious builders</p>
+                    <ul>
+                        <li>10 monitors</li>
+                        <li>15-second checks</li>
+                        <li>Telegram + Email alerts</li>
+                        <li>Public status page</li>
+                        <li>90-day history</li>
+                        <li>Priority support</li>
+                    </ul>
+                    <a href="#waitlist" class="btn btn-primary">Get Early Access</a>
+                </div>
+                <div class="pricing-card">
+                    <h3>Business</h3>
+                    <div class="price">$39<span>/mo</span></div>
+                    <p>For teams</p>
+                    <ul>
+                        <li>Unlimited monitors</li>
+                        <li>5-second checks</li>
+                        <li>All alert channels</li>
+                        <li>Custom domain status</li>
+                        <li>1-year history</li>
+                        <li>API access</li>
+                        <li>Slack integration</li>
+                    </ul>
+                    <a href="#waitlist" class="btn btn-secondary">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Founding Member Special -->
+    <section class="waitlist" id="waitlist">
+        <div class="container">
+            <div class="founding-member">
+                <h3>🚀 Founding Member Special</h3>
+                <p>Be one of the first 10 users. Get Pro for just <strong>$6/month</strong> (50% off) — forever.</p>
+                <span class="spots-left">5 spots left</span>
+            </div>
+
+            <h2>Get early access</h2>
+            <p>Join the waitlist to be notified when we launch. Founding members get 50% off Pro forever.</p>
+            
+            <form class="waitlist-form" id="waitlistForm">
+                <div class="form-group">
+                    <input type="email" name="email" placeholder="your@email.com" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" name="telegram" placeholder="Telegram username (optional, for alerts)">
+                </div>
+                <div class="form-group">
+                    <textarea name="use_case" rows="3" placeholder="What will you monitor? (optional)"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-large">Join Waitlist</button>
+            </form>
+            <div id="formMessage" style="margin-top: 1rem; text-align: center;"></div>
+            
+            <script>
+                document.getElementById('waitlistForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const form = e.target;
+                    const formData = new FormData(form);
+                    const data = Object.fromEntries(formData);
+                    
+                    try {
+                        const response = await fetch('/api/waitlist', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify(data)
+                        });
+                        const result = await response.json();
+                        
+                        document.getElementById('formMessage').innerHTML = 
+                            '<p style="color: #22c55e;">' + result.message + 
+                            (result.position ? ' (Position #' + result.position + ')' : '') + '</p>';
+                        form.reset();
+                    } catch (err) {
+                        document.getElementById('formMessage').innerHTML = 
+                            '<p style="color: #ef4444;">Something went wrong. Please try again.</p>';
+                    }
+                });
+            </script>
+            
+            <p style="margin-top: 1rem; font-size: 0.875rem;">
+                No spam, ever. Unsubscribe anytime.
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>© 2026 AtlasWatch. Built with ❤️ by an indie hacker.</p>
+        </div>
+    </footer>
+</body>
+</html>

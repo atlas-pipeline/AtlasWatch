@@ -1,0 +1,10 @@
+[
+  {
+    "email": "test@example.com",
+    "telegram": "@testuser",
+    "use_case": "Testing the waitlist",
+    "plan": "pro",
+    "joined_at": "2026-02-13T16:42:51.563956",
+    "source": "landing_page"
+  }
+]

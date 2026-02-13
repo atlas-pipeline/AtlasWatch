@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlalchemy
+apscheduler
+python-telegram-bot
+aiohttp
+jinja2
+pydantic
+python-dotenv
