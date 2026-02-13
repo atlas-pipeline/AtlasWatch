@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: atlaswatch
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python web_server.py
+    healthCheckPath: /api/stats
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: ATLASWATCH_BOT_TOKEN
+        sync: false  # You'll set this in Render dashboard
+    disk:
+      name: data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
